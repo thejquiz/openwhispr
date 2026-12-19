@@ -544,7 +544,7 @@ async function copyText(text, { quiet = false } = {}) {
     document.body.appendChild(ta);
     ta.select();
     ta.setSelectionRange(0, text.length);
-    let ok = false;
+    let ok;
     try {
       ok = document.execCommand("copy");
     } catch {
@@ -745,9 +745,6 @@ async function runQueue() {
   meeting.running = false;
   updateQueueLabel();
 }
-async function drainQueue() {
-  while (meeting.running || meeting.queue.length) await sleep(200);
-}
 
 async function stopMeeting() {
   if (!meeting.active || meeting.stopping) return;
@@ -908,7 +905,7 @@ async function transcribeUpload(file) {
       parts = r.parts;
       await patchItem(item.id, { durationSec: r.durationSec });
     }
-  } catch (e) {
+  } catch {
     await patchItem(item.id, { status: "failed", summaryError: "Couldn't read that file." });
     showMeetingPane("idle");
     toast("Couldn't read that file. Try a shorter recording or an .m4a/.mp3.", 5000);
@@ -1230,7 +1227,7 @@ $("deleteProfile").addEventListener("click", async () => {
 $("exportData").addEventListener("click", async () => {
   const p = currentProfile();
   const items = await listItems(p.id);
-  const { apiKey, ...settings } = p;
+  const { apiKey: _apiKey, ...settings } = p;
   const data = { exportedAt: new Date().toISOString(), profile: settings, items };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const file = new File([blob], `whispr-${p.name.toLowerCase().replace(/\W+/g, "-")}.json`, { type: "application/json" });
