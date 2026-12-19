@@ -47,4 +47,13 @@ module.exports = [
     files: ["model-registry/lib/registrySelection.js"],
     languageOptions: { sourceType: "module" },
   },
+  // The phone web app runs in the browser (app.js as a module, sw.js as a service worker).
+  {
+    files: ["whispr-web/**/*.js"],
+    languageOptions: { sourceType: "module", globals: { ...globals.browser } },
+  },
+  {
+    files: ["whispr-web/sw.js"],
+    languageOptions: { sourceType: "script", globals: { ...globals.serviceworker } },
+  },
 ];
