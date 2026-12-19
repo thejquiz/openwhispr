@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Whispr" />
+  <title>Whispr</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Whispr</h1>
+    <button id="profileBtn" class="profile-chip" type="button" aria-haspopup="dialog">
+      <span id="profileInitial" class="avatar">?</span><span id="profileName">Profile</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Dictate -->
+    <section id="view-dictate" class="view active" aria-label="Dictate">
+      <div id="dictateSetupHint" class="notice hidden">
+        Add your API key in <button class="linklike" data-goto="settings">Settings</button> to start.
+      </div>
+      <div class="mic-wrap">
+        <button id="dictateBtn" class="mic" type="button" aria-label="Start dictation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <p id="dictateStatus" class="status">Tap to dictate</p>
+        <p id="dictateTimer" class="timer hidden">0:00</p>
+      </div>
+      <label class="field-label" for="dictateText">Text</label>
+      <textarea id="dictateText" rows="7" placeholder="Your words appear here, already copied."></textarea>
+      <div class="row">
+        <button id="copyBtn" class="btn primary" type="button">Copy</button>
+        <button id="shareBtn" class="btn" type="button">Share</button>
+        <button id="appendToggle" class="btn ghost" type="button" aria-pressed="false" title="Add the next dictation to the end instead of replacing">Add on: off</button>
+        <button id="clearBtn" class="btn ghost" type="button">Clear</button>
+      </div>
+      <p class="hint">Tip: after it copies, switch to Mail, Messages or Outlook and tap Paste.</p>
+    </section>
+
+    <!-- Meeting -->
+    <section id="view-meeting" class="view" aria-label="Meeting">
+      <div id="meetingIdle">
+        <label class="field-label" for="meetingTitle">Meeting name</label>
+        <input id="meetingTitle" type="text" placeholder="e.g. Weekly site coordination" autocomplete="off" />
+        <button id="meetingStartBtn" class="btn primary big" type="button">Start recording</button>
+        <p class="hint">Keep Whispr open with the screen on while recording. iPhone pauses web apps when you lock the phone or switch apps. For a meeting where the screen has to lock, record it in Voice Memos and upload it below.</p>
+        <div class="divider"><span>or</span></div>
+        <label class="btn big file-btn">
+          Upload a recording
+          <input id="meetingFile" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.mp4,.webm,.ogg,.aac" hidden />
+        </label>
+      </div>
+
+      <div id="meetingLive" class="hidden">
+        <div class="live-head">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="meetingTimer" class="timer">0:00</span>
+          <span id="meetingQueue" class="muted"></span>
+        </div>
+        <button id="meetingStopBtn" class="btn danger big" type="button">Stop and summarize</button>
+        <label class="field-label">Live transcript (updates every few minutes)</label>
+        <div id="meetingLiveText" class="transcript-box"></div>
+      </div>
+
+      <div id="meetingWorking" class="hidden">
+        <p id="meetingWorkingText" class="status">Working…</p>
+        <div class="progress"><div id="meetingProgress"></div></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section id="view-history" class="view" aria-label="History">
+      <input id="historySearch" type="search" placeholder="Search history" />
+      <ul id="historyList" class="history"></ul>
+      <p id="historyEmpty" class="hint hidden">Nothing yet. Your dictations and meetings show up here.</p>
+    </section>
+
+    <!-- Detail -->
+    <section id="view-detail" class="view" aria-label="Item">
+      <button class="btn ghost back" type="button" data-goto="history">‹ History</button>
+      <h2 id="detailTitle" contenteditable="true" spellcheck="false"></h2>
+      <p id="detailMeta" class="muted"></p>
+      <div id="detailSummaryWrap">
+        <div class="section-head">
+          <h3>Summary</h3>
+          <button id="detailResummarize" class="btn small" type="button">Redo summary</button>
+        </div>
+        <div id="detailSummary" class="summary"></div>
+        <div class="row">
+          <button id="detailCopySummary" class="btn small" type="button">Copy summary</button>
+          <button id="detailShare" class="btn small" type="button">Share</button>
+        </div>
+      </div>
+      <div class="section-head">
+        <h3>Transcript</h3>
+        <button id="detailCopyText" class="btn small" type="button">Copy</button>
+      </div>
+      <div id="detailText" class="transcript-box"></div>
+      <div id="detailRetryWrap" class="notice hidden">
+        <p id="detailRetryText"></p>
+        <button id="detailRetry" class="btn small" type="button">Retry transcription</button>
+      </div>
+      <button id="detailDelete" class="btn danger small" type="button">Delete</button>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <form id="settingsForm" autocomplete="off">
+        <h2>Settings for <span id="settingsProfileName"></span></h2>
+
+        <label class="field-label" for="setName">Your name</label>
+        <input id="setName" type="text" />
+
+        <label class="field-label" for="setProvider">Service</label>
+        <select id="setProvider">
+          <option value="groq">Groq (cheapest, very fast)</option>
+          <option value="openai">OpenAI</option>
+        </select>
+
+        <label class="field-label" for="setKey">API key</label>
+        <input id="setKey" type="password" placeholder="Paste your key" autocapitalize="off" spellcheck="false" />
+        <p class="hint" id="keyHelp"></p>
+
+        <label class="field-label" for="setLanguage">Language</label>
+        <select id="setLanguage">
+          <option value="">Detect automatically</option>
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="pt">Portuguese</option>
+          <option value="it">Italian</option>
+          <option value="zh">Chinese</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+        </select>
+
+        <label class="check"><input id="setCleanup" type="checkbox" /> Clean up dictation (fix punctuation, drop “um”s, keep my words)</label>
+
+        <label class="field-label" for="setVocab">My words</label>
+        <textarea id="setVocab" rows="4" placeholder="One per line or comma-separated: RFI, submittal, VRV, Procore, Daikin"></textarea>
+        <p class="hint">Names and jargon you want spelled right. Used for dictation, meetings and summaries.</p>
+
+        <label class="field-label" for="setSummaryStyle">Meeting summary should include</label>
+        <textarea id="setSummaryStyle" rows="3"></textarea>
+
+        <details>
+          <summary>Advanced</summary>
+          <label class="field-label" for="setSttModel">Transcription model</label>
+          <input id="setSttModel" type="text" autocapitalize="off" spellcheck="false" />
+          <label class="field-label" for="setLlmModel">Cleanup and summary model</label>
+          <input id="setLlmModel" type="text" autocapitalize="off" spellcheck="false" />
+          <label class="field-label" for="setChunkMin">Meeting chunk length (minutes)</label>
+          <input id="setChunkMin" type="number" min="1" max="10" step="1" />
+          <label class="check"><input id="setKeepAudio" type="checkbox" /> Keep meeting audio after it's transcribed</label>
+          <button id="resetModels" class="btn small" type="button">Reset models to defaults</button>
+        </details>
+
+        <div class="row">
+          <button class="btn primary" type="submit">Save</button>
+          <button id="testKey" class="btn" type="button">Test key</button>
+        </div>
+        <p id="settingsMsg" class="status"></p>
+      </form>
+
+      <h3>Profiles on this phone</h3>
+      <p class="hint">Each person has their own key, words and history. On separate phones, each of you just sets up your own.</p>
+      <ul id="profileList" class="profiles"></ul>
+      <div class="row">
+        <button id="addProfile" class="btn" type="button">Add a person</button>
+        <button id="exportData" class="btn ghost" type="button">Export my data</button>
+      </div>
+      <button id="deleteProfile" class="btn danger small" type="button">Delete this profile</button>
+      <p class="hint small">Your key and history stay on this phone. Audio goes straight from your phone to the service you picked.</p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-goto="dictate" type="button">Dictate</button>
+    <button class="tab" data-goto="meeting" type="button">Meeting</button>
+    <button class="tab" data-goto="history" type="button">History</button>
+    <button class="tab" data-goto="settings" type="button">Settings</button>
+  </nav>
+
+  <dialog id="profileDialog">
+    <h2>Who's using Whispr?</h2>
+    <ul id="profilePickList" class="profiles"></ul>
+    <form method="dialog" class="row">
+      <button id="dialogAdd" class="btn" type="button">Add a person</button>
+      <button class="btn ghost" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="installHint" class="install-hint hidden">
+    To install: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.
+    <button id="installHintClose" class="linklike" type="button">Got it</button>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
